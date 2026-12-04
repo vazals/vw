@@ -56,7 +56,7 @@ body.pres.idle{cursor:none}
 #ilogo{position:absolute;left:0;top:0;transform-origin:0 0;z-index:9;display:none;pointer-events:none;will-change:transform,opacity}
 #ilogo.on{display:block}
 #cnt{font-weight:600;color:var(--blue);font-size:15px;min-width:64px;text-align:center}
-#view{position:fixed;left:0;right:0;top:64px;bottom:0;overflow:hidden}
+#view{position:fixed;left:0;right:0;top:64px;bottom:0;overflow:hidden;background:#000}
 body.pres #top{transform:translateY(-110%);box-shadow:none}
 body.pres #top.show{transform:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 body.pres #top .ctl{display:none}
@@ -65,7 +65,7 @@ body.pres #top .ctl{display:none}
 body.pres #rot{top:12px}
 @media (max-width:820px),(max-height:520px){#top{height:52px;padding:0 8px;gap:6px}#view{top:52px}#top .lg{width:32px;height:32px}#secs button{font-size:13.5px;padding:6px 9px;min-height:36px}#pill{height:36px}#cnt,#fs,#prev,#next{display:none!important}.pbtn{height:38px;padding:0 14px;font-size:14px}.pbtn span{display:none}#fbar{left:auto;right:8px;bottom:8px;transform:none;padding:4px;gap:4px}#fbar button{width:36px;height:36px;font-size:20px}#fbar #fexit{width:32px;height:32px}#finfo{min-width:52px;font-size:12px}#finfo b{font-size:13px}#fstep i{width:6px;height:6px}}
 body.pres #view{top:0;background:#000}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:#fff;overflow:hidden;transform-origin:50% 50%;box-shadow:0 20px 60px rgba(0,30,80,.25)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:#fff;overflow:hidden;transform-origin:50% 50%;}
 .slide{position:absolute;inset:0;padding:60px 88px 72px;display:none;flex-direction:column}
 .slide.on{display:flex;animation:in .45s ease both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -860,9 +860,9 @@ $$('#secs button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.i)));
 /* Bühne auf Fenstergröße skalieren (kein Scrollen) */
 /* Bühne passt ihr Seitenverhältnis an den Bildschirm an (16:9 bis 21:9 und bis 4:3); Hochformat bleibt 16:9 */
 const fit=()=>{const r=view.getBoundingClientRect(),a=r.width/r.height,pr=document.body.classList.contains('pres');let W=1600,H=900;
- if(a>16/9)W=Math.min(2100,Math.round(900*a));else if(a>=1)H=Math.min(1200,Math.round(1600/a));
+ if(a>16/9)W=Math.min(2400,900*a);else if(a>=1)H=Math.min(1280,1600/a);
  stage.style.width=W+'px';stage.style.height=H+'px';
- const s=Math.min(r.width/W,r.height/H)*(pr?1:.97);stage.style.transform=`translate(-50%,-50%) scale(${s})`;movePill(false)};
+ const s=Math.min(r.width/W,r.height/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`;movePill(false)};
 /* Bereichswechsel: Markierung gleitet, Navigation blendet im Präsentationsmodus kurz ein */
 const top_=$('#top'),pill=$('#pill');let navT,lastSec=null;
 const movePill=(anim=true)=>{const b=$('#secs button.on');if(!b||!pill)return;if(!anim){pill.style.transition='none'}
@@ -932,7 +932,7 @@ const fsOff=()=>{try{if(fsEl()){const f=document.exitFullscreen||document.webkit
 const presOn=()=>{document.body.classList.add('pres');mY=999;flashNav(1800);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();fsOn();requestAnimationFrame(fit)};
 const presOff=()=>{document.body.classList.remove('pres');top_.classList.remove('show');fsOff();requestAnimationFrame(fit)};
 $('#pres').onclick=presOn;
-$('#fs').onclick=()=>fsEl()?fsOff():fsOn();
+$('#fs').onclick=()=>document.body.classList.contains('pres')?presOff():presOn();
 const fsChg=()=>{if(!fsEl()&&document.body.classList.contains('pres')){document.body.classList.remove('pres');top_.classList.remove('show')}requestAnimationFrame(fit)};
 document.addEventListener('fullscreenchange',fsChg);document.addEventListener('webkitfullscreenchange',fsChg);
 addEventListener('orientationchange',()=>setTimeout(fit,300));
@@ -943,7 +943,7 @@ document.addEventListener('keydown',e=>{
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(N-1)}
  else if(k==='p'||k==='P'){document.body.classList.contains('pres')?presOff():presOn()}
- else if(k==='f'||k==='F'){fsEl()?fsOff():fsOn()}
+ else if(k==='f'||k==='F'){document.body.classList.contains('pres')?presOff():presOn()}
  else if(k==='Escape'&&document.body.classList.contains('pres'))presOff();
  if(e.target.closest&&e.target.closest('button')&&k===' ')e.target.blur()});
 /* Wischen auf Touch-Geräten */
